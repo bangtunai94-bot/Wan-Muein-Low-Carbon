@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bandar Rendah Karbon Malaysia — Buku Interaktif & Playbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+/* ─── RESET & BASE ─────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --forest:#0d3d22;
+  --pine:#1a5c38;
+  --leaf:#2d8c5a;
+  --mint:#4caf7d;
+  --sage:#a8d8bc;
+  --mist:#e8f5ee;
+  --cream:#f7fbf8;
+  --gold:#e8a020;
+  --amber:#c97d10;
+  --red:#c0392b;
+  --ink:#0f1f15;
+  --muted:#4a6b55;
+  --border:#cce4d4;
+  --card:#ffffff;
+  --radius:12px;
+  --shadow:0 2px 16px rgba(13,61,34,.08);
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Sora',sans-serif;
+  background:var(--cream);
+  color:var(--ink);
+  min-height:100vh;
+  line-height:1.6;
+}
+
+/* ─── SIDEBAR NAV ──────────────────────────────────────── */
+.layout{display:flex;min-height:100vh}
+
+.sidebar{
+  width:240px;
+  background:var(--forest);
+  position:fixed;
+  top:0;left:0;
+  height:100vh;
+  display:flex;
+  flex-direction:column;
+  z-index:200;
+  overflow-y:auto;
+  transition:transform .3s;
+}
+.sidebar-logo{
+  padding:28px 20px 20px;
+  border-bottom:1px solid rgba(255,255,255,.1);
+}
+.logo-leaf{
+  width:36px;height:36px;
+  background:var(--mint);
+  border-radius:50% 50% 50% 10%;
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:10px;
+}
+.logo-leaf svg{width:20px;height:20px;fill:#fff}
+.sidebar-brand{
+  font-family:'DM Serif Display',serif;
+  font-size:17px;color:#fff;
+  line-height:1.2;
+}
+.sidebar-sub{font-size:10px;color:var(--sage);letter-spacing:.5px;margin-top:3px}
+
+.nav-section{padding:16px 12px 0;font-size:9px;letter-spacing:2px;color:var(--sage);font-weight:600;text-transform:uppercase}
+.nav-link{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 16px;
+  margin:2px 8px;
+  border-radius:8px;
+  color:rgba(255,255,255,.65);
+  font-size:13px;
+  cursor:pointer;
+  transition:all .2s;
+  text-decoration:none;
+}
+.nav-link:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav-link.active{background:var(--mint);color:#fff;font-weight:600}
+.nav-icon{width:16px;height:16px;opacity:.8;flex-shrink:0}
+
+.sidebar-footer{
+  margin-top:auto;
+  padding:16px;
+  border-top:1px solid rgba(255,255,255,.1);
+  font-size:10px;
+  color:rgba(255,255,255,.4);
+  line-height:1.5;
+}
+
+/* ─── MAIN CONTENT ─────────────────────────────────────── */
+.main{
+  margin-left:240px;
+  flex:1;
+  min-height:100vh;
+}
+
+/* ─── TOP BAR ──────────────────────────────────────────── */
+.topbar{
+  background:#fff;
+  border-bottom:1px solid var(--border);
+  padding:16px 32px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;
+}
+.topbar-title{font-size:14px;font-weight:600;color:var(--forest)}
+.topbar-badge{
+  background:var(--mist);
+  color:var(--pine);
+  font-size:11px;
+  font-weight:600;
+  padding:4px 12px;
+  border-radius:20px;
+  border:1px solid var(--border);
+}
+.breadcrumb{font-size:12px;color:var(--muted)}
+
+/* ─── PAGES ────────────────────────────────────────────── */
+.page{display:none;padding:32px}
+.page.active{display:block}
+
+/* ─── HERO BANNER ──────────────────────────────────────── */
+.hero{
+  background:linear-gradient(135deg,var(--forest) 0%,var(--pine) 50%,var(--leaf) 100%);
+  border-radius:16px;
+  padding:40px 40px 40px;
+  color:#fff;
+  position:relative;
+  overflow:hidden;
+  margin-bottom:28px;
+}
+.hero::before{
+  content:'';
+  position:absolute;right:-80px;top:-80px;
+  width:320px;height:320px;
+  border-radius:50%;
+  background:rgba(255,255,255,.04);
+}
+.hero::after{
+  content:'';
+  position:absolute;right:40px;bottom:-60px;
+  width:200px;height:200px;
+  border-radius:50%;
+  background:rgba(76,175,125,.15);
+}
+.hero-eyebrow{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--sage);margin-bottom:10px}
+.hero-title{
+  font-family:'DM Serif Display',serif;
+  font-size:36px;line-height:1.15;
+  margin-bottom:14px;
+}
+.hero-title span{color:var(--mint)}
+.hero-desc{font-size:14px;color:rgba(255,255,255,.75);max-width:500px;line-height:1.7;margin-bottom:20px}
+.hero-tags{display:flex;gap:8px;flex-wrap:wrap}
+.hero-tag{
+  background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.2);
+  border-radius:20px;
+  padding:4px 14px;
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:.3px;
+}
+
+/* ─── SECTION HEADER ───────────────────────────────────── */
+.sec-hdr{margin-bottom:18px}
+.sec-eyebrow{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--leaf);font-weight:600;margin-bottom:4px}
+.sec-title{font-family:'DM Serif Display',serif;font-size:22px;color:var(--forest)}
+
+/* ─── STAT CARDS ───────────────────────────────────────── */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:28px}
+.stat-card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:20px 18px;
+  position:relative;
+  overflow:hidden;
+}
+.stat-card::before{
+  content:'';
+  position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--mint),var(--leaf));
+}
+.stat-val{font-family:'DM Serif Display',serif;font-size:30px;color:var(--forest);line-height:1}
+.stat-unit{font-size:10px;color:var(--leaf);font-weight:600;margin:4px 0 6px;letter-spacing:.5px}
+.stat-lbl{font-size:12px;color:var(--muted);line-height:1.4}
+.stat-trend{font-size:11px;margin-top:8px;font-weight:600}
+.up{color:var(--red)}.dn{color:var(--leaf)}
+
+/* ─── CARD ─────────────────────────────────────────────── */
+.card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:22px;
+  margin-bottom:20px;
+  box-shadow:var(--shadow);
+}
+.card-title{font-size:14px;font-weight:600;color:var(--forest);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.card-title-dot{width:8px;height:8px;border-radius:50%;background:var(--mint);flex-shrink:0}
+
+/* ─── TIMELINE ─────────────────────────────────────────── */
+.timeline{position:relative;padding-left:32px}
+.timeline::before{content:'';position:absolute;left:10px;top:8px;bottom:8px;width:2px;background:var(--border)}
+.tl-item{position:relative;margin-bottom:24px}
+.tl-dot{
+  position:absolute;left:-26px;top:5px;
+  width:14px;height:14px;border-radius:50%;
+  background:var(--leaf);border:2px solid #fff;
+  box-shadow:0 0 0 2px var(--leaf);
+}
+.tl-dot.gold{background:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.tl-year{font-size:10px;font-weight:700;color:var(--leaf);letter-spacing:1px;margin-bottom:3px;text-transform:uppercase}
+.tl-year.gold-text{color:var(--amber)}
+.tl-text{font-size:13px;color:var(--ink);line-height:1.55}
+.tl-chip{
+  display:inline-block;
+  background:var(--mist);color:var(--pine);
+  font-size:10px;font-weight:600;
+  border-radius:4px;padding:2px 8px;margin-top:5px;
+}
+.tl-chip.gold-chip{background:#fff3dc;color:var(--amber)}
+
+/* ─── STEP CARDS ───────────────────────────────────────── */
+.step-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:20px}
+.step-card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:20px;
+  position:relative;
+  overflow:hidden;
+  border-top:3px solid var(--mint);
+}
+.step-card.phase-1{border-top-color:var(--forest)}
+.step-card.phase-2{border-top-color:var(--leaf)}
+.step-card.phase-3{border-top-color:var(--mint)}
+.step-card.phase-4{border-top-color:var(--gold)}
+.step-num{font-size:10px;font-weight:700;color:var(--leaf);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px}
+.step-num.p1{color:var(--forest)}.step-num.p2{color:var(--leaf)}.step-num.p3{color:var(--mint)}.step-num.p4{color:var(--amber)}
+.step-name{font-family:'DM Serif Display',serif;font-size:18px;color:var(--forest);margin-bottom:8px}
+.step-desc{font-size:12px;color:var(--muted);line-height:1.55}
+.step-bg{
+  position:absolute;right:-10px;bottom:-10px;
+  font-family:'DM Serif Display',serif;
+  font-size:72px;color:var(--mist);
+  line-height:1;pointer-events:none;
+}
+
+/* ─── PLAYBOOK ITEMS ───────────────────────────────────── */
+.pb-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.filter-btn{
+  padding:6px 16px;
+  border-radius:20px;
+  border:1px solid var(--border);
+  background:var(--card);
+  font-size:12px;font-family:'Sora',sans-serif;
+  color:var(--muted);cursor:pointer;transition:all .2s;font-weight:500;
+}
+.filter-btn:hover{border-color:var(--leaf);color:var(--leaf)}
+.filter-btn.active{background:var(--pine);color:#fff;border-color:var(--pine)}
+
+.pb-item{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-left:4px solid var(--leaf);
+  border-radius:0 10px 10px 0;
+  padding:16px 18px;
+  margin-bottom:10px;
+  transition:box-shadow .2s;
+}
+.pb-item:hover{box-shadow:var(--shadow)}
+.pb-item.hidden{display:none}
+.pb-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:6px}
+.pb-name{font-size:14px;font-weight:600;color:var(--forest)}
+.pb-badge{
+  font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;flex-shrink:0;
+  letter-spacing:.3px;
+}
+.badge-mitigasi{background:#dcf0e8;color:#1a5c38}
+.badge-adaptasi{background:#fff3dc;color:#7a4000}
+.pb-desc{font-size:12px;color:var(--muted);line-height:1.5}
+.pb-sector{font-size:10px;color:var(--mint);margin-top:6px;font-weight:600;letter-spacing:.5px}
+
+/* ─── ACCORDION ────────────────────────────────────────── */
+.acc{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:20px}
+.acc-item{border-bottom:1px solid var(--border)}
+.acc-item:last-child{border-bottom:none}
+.acc-hdr{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:16px 20px;cursor:pointer;
+  font-size:14px;font-weight:600;color:var(--forest);
+  background:var(--card);transition:background .15s;
+}
+.acc-hdr:hover{background:var(--mist)}
+.acc-arrow{font-size:20px;color:var(--mint);transition:transform .25s;line-height:1}
+.acc-body{
+  display:none;padding:0 20px 16px;
+  font-size:13px;color:var(--muted);line-height:1.65;
+  background:var(--card);
+}
+.acc-body.open{display:block}
+.acc-arrow.open{transform:rotate(180deg)}
+
+/* ─── SECTOR BARS ──────────────────────────────────────── */
+.sector-list{}
+.sector-row{
+  display:flex;align-items:center;gap:14px;
+  padding:12px 0;border-bottom:1px solid var(--border);
+}
+.sector-row:last-child{border-bottom:none}
+.sector-ico{
+  width:36px;height:36px;border-radius:10px;
+  background:var(--mist);display:flex;align-items:center;
+  justify-content:center;font-size:18px;flex-shrink:0;
+}
+.sector-info{flex:1}
+.sector-name{font-size:13px;font-weight:600;color:var(--forest)}
+.sector-val{font-size:11px;color:var(--muted);margin-top:1px}
+.sector-bar-wrap{width:120px;height:7px;background:var(--mist);border-radius:4px;overflow:hidden}
+.sector-bar{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--mint),var(--leaf));transition:width 1s}
+.sector-pct{font-size:12px;font-weight:700;color:var(--pine);min-width:44px;text-align:right}
+
+/* ─── PROGRESS ─────────────────────────────────────────── */
+.prog-wrap{margin-bottom:14px}
+.prog-hdr{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px}
+.prog-label{font-weight:600;color:var(--forest)}
+.prog-val{color:var(--leaf);font-weight:700}
+.prog-track{height:8px;background:var(--mist);border-radius:4px;overflow:hidden}
+.prog-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--mint),var(--pine));transition:width 1.2s}
+.prog-fill.gold{background:linear-gradient(90deg,var(--gold),var(--amber))}
+
+/* ─── DASHBOARD KPI ────────────────────────────────────── */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:24px}
+.kpi-card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:10px;padding:16px;
+}
+.kpi-num{font-family:'DM Serif Display',serif;font-size:26px;color:var(--forest)}
+.kpi-lbl{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.4}
+.kpi-trend{font-size:11px;font-weight:700;margin-top:6px}
+
+/* ─── CASE STUDY TABS ──────────────────────────────────── */
+.cs-tabs{display:flex;gap:0;margin-bottom:20px;border-radius:10px;overflow:hidden;border:1px solid var(--border)}
+.cs-tab{
+  flex:1;padding:12px 16px;
+  text-align:center;cursor:pointer;
+  font-size:13px;font-weight:600;
+  background:var(--card);color:var(--muted);
+  border:none;border-right:1px solid var(--border);
+  font-family:'Sora',sans-serif;transition:all .2s;
+}
+.cs-tab:last-child{border-right:none}
+.cs-tab:hover{background:var(--mist);color:var(--pine)}
+.cs-tab.active{background:var(--pine);color:#fff}
+.cs-panel{display:none}
+.cs-panel.active{display:block}
+
+.cs-kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.cs-kpi{background:var(--mist);border-radius:10px;padding:14px;text-align:center}
+.cs-kpi-val{font-family:'DM Serif Display',serif;font-size:22px;color:var(--forest)}
+.cs-kpi-lbl{font-size:10px;color:var(--muted);margin-top:3px;line-height:1.3}
+
+/* ─── STEP SKYLINE ─────────────────────────────────────── */
+.skyline-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.sky-card{
+  background:var(--card);border:1px solid var(--border);border-radius:10px;
+  padding:16px;border-top:3px solid var(--mint);
+}
+.sky-num{font-size:10px;font-weight:700;color:var(--leaf);letter-spacing:1px;margin-bottom:6px}
+.sky-title{font-size:14px;font-weight:600;color:var(--forest);margin-bottom:6px}
+.sky-desc{font-size:11px;color:var(--muted);line-height:1.5}
+
+/* ─── CHART CONTAINERS ─────────────────────────────────── */
+.chart-box{position:relative;width:100%}
+
+/* ─── QUOTE BLOCK ──────────────────────────────────────── */
+.quote{
+  background:var(--mist);
+  border-left:4px solid var(--mint);
+  border-radius:0 10px 10px 0;
+  padding:14px 18px;
+  font-size:14px;font-style:italic;
+  color:var(--pine);line-height:1.6;margin:12px 0;
+}
+
+/* ─── GRID 2COL ─────────────────────────────────────────── */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:700px){.grid-2{grid-template-columns:1fr}}
+
+/* ─── THEME CHIPS ──────────────────────────────────────── */
+.chip-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.chip{background:var(--mist);border-radius:8px;padding:10px 12px;font-size:12px;color:var(--pine);line-height:1.4}
+.chip strong{color:var(--forest)}
+
+/* ─── MOBILE HAMBURGER ─────────────────────────────────── */
+.hamburger{display:none;position:fixed;top:12px;left:12px;z-index:300;
+  background:var(--pine);color:#fff;border:none;border-radius:8px;
+  padding:8px 10px;cursor:pointer;font-size:18px;}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:150}
+
+@media(max-width:800px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0}
+  .hamburger{display:block}
+  .overlay.show{display:block}
+  .page{padding:20px 16px}
+  .hero{padding:28px 22px}
+  .hero-title{font-size:26px}
+  .topbar{padding:12px 20px}
+}
+</style>
+</head>
+<body>
+
+<button class="hamburger" onclick="toggleSidebar()">☰</button>
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-leaf">
+      <svg viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A4.49 4.49 0 008 20C19 20 22 3 22 3c-1 2-8 3-9 9"/></svg>
+    </div>
+    <div class="sidebar-brand">Bandar Rendah<br>Karbon</div>
+    <div class="sidebar-sub">PLANMalaysia · 2026</div>
+  </div>
+
+  <div class="nav-section" style="margin-top:12px">Kandungan</div>
+
+  <a class="nav-link active" onclick="showPage('home',this)">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+    Pengenalan
+  </a>
+  <a class="nav-link" onclick="showPage('timeline',this)">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    Kronologi
+  </a>
+  <a class="nav-link" onclick="showPage('playbook',this)">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+    Playbook RT
+  </a>
+
+  <div class="nav-section">Dashboard</div>
+  <a class="nav-link" onclick="showPage('dashboard',this)">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    Dashboard GHG
+  </a>
+
+  <div class="nav-section">Kajian Kes</div>
+  <a class="nav-link" onclick="showPage('casestudy',this)">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+    Kajian Kes RT
+  </a>
+
+  <div class="sidebar-footer">
+    Gs. Hj. Rosli bin Hj. Yusop<br>
+    Pejabat Projek Zon Selatan<br>
+    rosll@planmalaysia.gov.my
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">Transformasi Malaysia ke Arah Bandar Rendah Karbon</div>
+      <div class="breadcrumb">Inovasi dalam Rancangan Tempatan · Menuju Kelestarian Karbon</div>
+    </div>
+    <span class="topbar-badge">13 Mei 2026</span>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       PAGE: PENGENALAN
+  ══════════════════════════════════════════ -->
+  <div class="page active" id="page-home">
+
+    <div class="hero">
+      <div class="hero-eyebrow">PLANMalaysia · Pejabat Projek Zon Selatan</div>
+      <div class="hero-title">Transformasi Malaysia ke Arah<br><span>Bandar Rendah Karbon</span></div>
+      <div class="hero-desc">Inovasi dalam Rancangan Tempatan menuju kelestarian karbon — buku interaktif dan playbook lengkap untuk Pengurus Projek seluruh Malaysia.</div>
+      <div class="hero-tags">
+        <span class="hero-tag">GHG Net Zero 2050</span>
+        <span class="hero-tag">45% Pengurangan 2030</span>
+        <span class="hero-tag">RMK-12</span>
+        <span class="hero-tag">PLANMalaysia</span>
+        <span class="hero-tag">GPC Protocol</span>
+      </div>
+    </div>
+
+    <div class="sec-hdr">
+      <div class="sec-eyebrow">Gambaran Keseluruhan</div>
+      <div class="sec-title">Sasaran Utama Negara</div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-val">40%</div>
+        <div class="stat-unit">Sasaran Awal · 2020</div>
+        <div class="stat-lbl">Pengurangan intensiti GHG berbanding KDNK tahun 2005</div>
+        <div class="stat-trend dn">✓ Dicapai</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val">45%</div>
+        <div class="stat-unit">Sasaran Semasa · 2030</div>
+        <div class="stat-lbl">NDC Malaysia — sasaran pengurangan intensiti GHG berbanding 2005</div>
+        <div class="stat-trend dn">↓ Aktif</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val">2050</div>
+        <div class="stat-unit">Matlamat Akhir</div>
+        <div class="stat-lbl">GHG Sifar Bersih (Net Zero) — aspirasi negara neutral karbon</div>
+        <div class="stat-trend dn">→ 24 tahun lagi</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val">80%</div>
+        <div class="stat-unit">Punca GHG Utama</div>
+        <div class="stat-lbl">Pelepasan GHG dari sektor TENAGA (Malaysia 3rd Biennial Update Report)</div>
+        <div class="stat-trend up">↑ Perlu tindakan</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span class="card-title-dot"></span>Tren Pelepasan GHG Malaysia</div>
+        <div class="chart-box" style="height:240px">
+          <canvas id="ghgTrend" role="img" aria-label="Carta bar pelepasan GHG Malaysia 2000–2016">GHG 2005: 47,864 · 2011: 40,000 · 2014: 43,000 · 2016: 75,488 Gg CO₂e</canvas>
+        </div>
+        <div style="font-size:10px;color:var(--muted);margin-top:8px">Sumber: Draf GPP Bandar Rendah Karbon, PLANMalaysia 2022</div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="card-title-dot"></span>Pengiraan GHG — Formula GPC</div>
+        <div style="background:var(--mist);border-radius:10px;padding:18px;text-align:center;margin-bottom:14px">
+          <div style="font-family:'DM Serif Display',serif;font-size:16px;color:var(--forest)">Activity Data</div>
+          <div style="font-size:20px;color:var(--leaf);margin:4px 0">×</div>
+          <div style="font-family:'DM Serif Display',serif;font-size:16px;color:var(--forest)">Emission Factor</div>
+          <div style="font-size:20px;color:var(--leaf);margin:4px 0">=</div>
+          <div style="font-family:'DM Serif Display',serif;font-size:20px;color:var(--pine);font-weight:bold">GHG Emissions</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:6px">Dinyatakan dalam CO₂e (carbon dioxide equivalent)</div>
+        </div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.6">
+          <strong style="color:var(--forest)">Activity Data</strong> — ukuran kuantitatif aktiviti-aktiviti yang melepaskan GHG dalam bandar.<br><br>
+          <strong style="color:var(--forest)">Emission Factor</strong> — unit untuk menukar isipadu atau kuantiti yang digunakan kepada jisim pelepasan GHG.
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-hdr" style="margin-top:4px">
+      <div class="sec-eyebrow">Inventori GHG Perbandaran (GPC)</div>
+      <div class="sec-title">5 Sektor Utama Punca Pelepasan</div>
+    </div>
+    <div class="step-grid">
+      <div class="step-card">
+        <div class="step-num">Sektor 01</div>
+        <div class="step-name">Tenaga Pegun</div>
+        <div class="step-desc">Stationary Energy — Bangunan kediaman, komersial & institusi. Pembakaran bahan api dan penggunaan elektrik grid.</div>
+        <div class="step-bg">01</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">Sektor 02</div>
+        <div class="step-name">Pengangkutan</div>
+        <div class="step-desc">Transportation — Semua mod perjalanan dalam sempadan bandar termasuk kenderaan jalan dan kereta api.</div>
+        <div class="step-bg">02</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">Sektor 03</div>
+        <div class="step-name">Sisa (Waste)</div>
+        <div class="step-desc">Pelupusan & rawatan biologi sisa pejal, rawatan air buangan dan komitmen metana tapak pelupusan.</div>
+        <div class="step-bg">03</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">Sektor 04</div>
+        <div class="step-name">Perindustrian</div>
+        <div class="step-desc">IPPU — Proses industri dan penggunaan produk yang menghasilkan pelepasan GHG secara langsung.</div>
+        <div class="step-bg">04</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">Sektor 05</div>
+        <div class="step-name">AFOLU</div>
+        <div class="step-desc">Agriculture, Forestry & Other Land Use — Penternakan, tanah pertanian dan tadahan karbon hutan.</div>
+        <div class="step-bg">05</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       PAGE: KRONOLOGI
+  ══════════════════════════════════════════ -->
+  <div class="page" id="page-timeline">
+    <div class="hero" style="padding:32px 36px">
+      <div class="hero-eyebrow">Perjalanan Malaysia</div>
+      <div class="hero-title" style="font-size:28px">Kronologi <span>Mitigasi Iklim</span></div>
+      <div class="hero-desc" style="font-size:13px">Dari Protokol Kyoto 1997 hingga aspirasi Net Zero 2050 — garis masa lengkap usaha Malaysia mendepani perubahan iklim.</div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span class="card-title-dot"></span>Peringkat Antarabangsa & Nasional</div>
+        <div class="timeline">
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-year">1997</div><div class="tl-text">Protokol Kyoto — Malaysia menyertai perjanjian iklim global pertama dunia</div><div class="tl-chip">Antarabangsa</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-year">2000</div><div class="tl-text">COP 15 Copenhagen Accord — Penglibatan aktif Malaysia dalam rundingan iklim global</div><div class="tl-chip">Antarabangsa</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-year">2009</div><div class="tl-text">Low Carbon City Framework diperkenalkan. Sasaran 40% pengurangan intensiti GHG menjelang 2020 diisytiharkan di COP15 Copenhagen</div><div class="tl-chip">Nasional</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-year">2011</div><div class="tl-text">Second National Communication to UNFCCC — laporan kemajuan mitigasi Malaysia dikemukakan kepada badan antarabangsa</div><div class="tl-chip">Nasional</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-year">2014–2015</div><div class="tl-text">Laporan Penilaian IPCC ke-5 & COP 21 Paris Agreement — NDC Malaysia dikemukakan; sasaran ditingkat kepada 45% menjelang 2030</div><div class="tl-chip">Antarabangsa</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-year">2016–2017</div><div class="tl-text">DPN 2 & Green Technology Master Plan — pelan tindakan hijau komprehensif; Low Carbon City Framework dikemaskini</div><div class="tl-chip">Nasional</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-year">2020–2021</div><div class="tl-text">National Low Carbon Cities Masterplan oleh KASA. COP 26 Glasgow — aspirasi Malaysia Net Zero GHG seawal 2050</div><div class="tl-chip">Nasional</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-year">2021–Kini</div><div class="tl-text">RMK-12 dilaksanakan, RFN 4 digubal & Updated NDC Malaysia dikemukakan — komitmen paling agresif setakat ini</div><div class="tl-chip">Nasional</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="card-title-dot" style="background:var(--gold)"></span>Usaha PLANMalaysia (2022–2025)</div>
+        <div class="timeline">
+          <div class="tl-item"><div class="tl-dot gold"></div><div class="tl-year gold-text">NOV 2022</div><div class="tl-text">PPZS dipertanggungjawabkan untuk menyediakan Panduan Mengarus Perdana PTI-BRK ke dalam RT</div><div class="tl-chip gold-chip">Dalaman</div></div>
+          <div class="tl-item"><div class="tl-dot gold"></div><div class="tl-year gold-text">JAN–FEB 2023</div><div class="tl-text">Pelantikan Ahli Pasukan Petugas & Sesi Perkongsian Ilmu Bil.5/2023 untuk sebarkan rangka kerja mengarus perdana</div><div class="tl-chip gold-chip">Dalaman</div></div>
+          <div class="tl-item"><div class="tl-dot gold"></div><div class="tl-year gold-text">MEI–JUN 2023</div><div class="tl-text">Seminar Bandar Karbon Rendah Memacu Malaysia Madani & pembentangan dalam JPP Bil.3/2023</div><div class="tl-chip gold-chip">Luaran</div></div>
+          <div class="tl-item"><div class="tl-dot gold"></div><div class="tl-year gold-text">JAN 2024</div><div class="tl-text">Sesi sebaran kepada Pengurus Projek Pejabat Zon dan Ahli Pasukan Petugas seluruh Malaysia</div><div class="tl-chip gold-chip">Luaran</div></div>
+          <div class="tl-item"><div class="tl-dot gold"></div><div class="tl-year gold-text">JUL 2024</div><div class="tl-text">Taklimat Penyediaan PTI BRK kepada Majlis Bandaraya Seremban — kajian kes terawal dilaksanakan</div><div class="tl-chip gold-chip">Luaran</div></div>
+          <div class="tl-item"><div class="tl-dot gold"></div><div class="tl-year gold-text">OGO–SEP 2024</div><div class="tl-text">Pembentangan di MBJB & Kursus Pengukuran Pelepasan GHG dalam Perancangan Pembangunan Bandar Rendah Karbon</div><div class="tl-chip gold-chip">Luaran</div></div>
+          <div class="tl-item"><div class="tl-dot gold"></div><div class="tl-year gold-text">OKT 2025</div><div class="tl-text">Sesi 'Pocket Talk' Shah Alam Urban Forum (SAUF 2025) di Pusat Konvensyen MBSA</div><div class="tl-chip gold-chip">Luaran</div></div>
+          <div class="tl-item"><div class="tl-dot gold"></div><div class="tl-year gold-text">DIS 2025</div><div class="tl-text">Bengkel Pelan Tindakan Bandar Rendah Karbon dan Perubahan Iklim di kawasan MPSepang — terkini</div><div class="tl-chip gold-chip">Luaran</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       PAGE: PLAYBOOK RT
+  ══════════════════════════════════════════ -->
+  <div class="page" id="page-playbook">
+    <div class="hero" style="padding:32px 36px">
+      <div class="hero-eyebrow">Panduan Pelaksanaan</div>
+      <div class="hero-title" style="font-size:28px">Playbook <span>Rancangan Tempatan</span></div>
+      <div class="hero-desc" style="font-size:13px">4 Fasa Kitaran Perancangan PTI-BRK yang lengkap untuk diintegrasikan ke dalam Kajian Rancangan Tempatan peringkat 3.0.</div>
+    </div>
+
+    <div class="sec-hdr">
+      <div class="sec-eyebrow">Mekanisma Utama</div>
+      <div class="sec-title">4 Fasa Mengarus Perdana PTI-BRK</div>
+    </div>
+    <div class="step-grid">
+      <div class="step-card phase-1">
+        <div class="step-num p1">Fasa 01 · Initiation</div>
+        <div class="step-name">Permulaan</div>
+        <div class="step-desc">Penentuan tahun asas (base year) & tahun sasaran (target year), penentuan kategori pengukuran GHG (Absoly), model pengiraan GHG, data & sumber. Juga merangkumi Peringkat LASP: metodologi analisis GHG, inventori tahun asas, analisis senario & penetapan sasaran pengurangan.</div>
+        <div class="step-bg">01</div>
+      </div>
+      <div class="step-card phase-2">
+        <div class="step-num p2">Fasa 02 · Planning</div>
+        <div class="step-name">Perancangan</div>
+        <div class="step-desc">Peringkat Draf RT — hala tuju pembangunan rendah karbon, perincian cadangan merangkumi semua sektor, roadmap pelaksanaan jangka pendek & panjang, serta maklumat bagi pangkalan data untuk tujuan rekod & pemantauan oleh PBT.</div>
+        <div class="step-bg">02</div>
+      </div>
+      <div class="step-card phase-3">
+        <div class="step-num p3">Fasa 03 · Execution</div>
+        <div class="step-name">Pelaksanaan</div>
+        <div class="step-desc">Peringkat Pewartaan & Pemakaian RT — penyesuaian dalam syarat Kawalan Pembangunan dan Kebenaran Merancang, integrasi Garis Panduan Khusus berkaitan rendah karbon, serta pelaksanaan dan pemantauan atas tapak projek.</div>
+        <div class="step-bg">03</div>
+      </div>
+      <div class="step-card phase-4" style="border-top-color:var(--gold)">
+        <div class="step-num p4">Fasa 04 · Assessment</div>
+        <div class="step-name">Penilaian</div>
+        <div class="step-desc">Pemantauan pelaksanaan, penyediaan laporan inventori (3-5 tahun selepas RT dipakai), pelaporan pencapaian pengurangan GHG, dan penilaian semula sasaran & program rendah karbon untuk RT penggantian.</div>
+        <div class="step-bg">04</div>
+      </div>
+    </div>
+
+    <div class="sec-hdr" style="margin-top:8px">
+      <div class="sec-eyebrow">Jadual Induk</div>
+      <div class="sec-title">Cadangan Tindakan Mengikut Sektor RT</div>
+    </div>
+    <div class="pb-filters">
+      <button class="filter-btn active" onclick="filterPB('all',this)">Semua Sektor</button>
+      <button class="filter-btn" onclick="filterPB('penduduk',this)">Penduduk</button>
+      <button class="filter-btn" onclick="filterPB('guna',this)">Guna Tanah</button>
+      <button class="filter-btn" onclick="filterPB('pengangkutan',this)">Pengangkutan</button>
+      <button class="filter-btn" onclick="filterPB('perindustrian',this)">Perindustrian</button>
+      <button class="filter-btn" onclick="filterPB('pelancongan',this)">Pelancongan</button>
+    </div>
+    <div id="pb-list">
+      <div class="pb-item" data-sec="penduduk"><div class="pb-header"><span class="pb-name">Kebun Komuniti & Program Low Carbon Living</span><span class="pb-badge badge-mitigasi">Mitigasi</span></div><div class="pb-desc">Meningkatkan penglibatan komuniti dalam inisiatif rendah karbon seperti kebun komuniti dan menggalakkan program 'Produce Local, Consume Local' untuk mengurangkan food miles secara signifikan.</div><div class="pb-sector">↳ Sektor A: Penduduk & Sosioekonomi</div></div>
+      <div class="pb-item" data-sec="penduduk"><div class="pb-header"><span class="pb-name">Persatuan Penduduk Rendah Karbon (LCRA)</span><span class="pb-badge badge-mitigasi">Mitigasi</span></div><div class="pb-desc">Menubuhkan Low Carbon Residential Association sebagai platform organisasi komuniti untuk melaksanakan agenda rendah karbon di peringkat akar umbi kawasan perumahan.</div><div class="pb-sector">↳ Sektor A: Penduduk & Sosioekonomi</div></div>
+      <div class="pb-item" data-sec="penduduk"><div class="pb-header"><span class="pb-name">Pusat Pengumpulan Minyak Masak Terpakai</span><span class="pb-badge badge-mitigasi">Mitigasi</span></div><div class="pb-desc">Mewujudkan pusat pengumpulan minyak masak terpakai yang bersistematik dan mendidik masyarakat kepentingan kitar semula bahan organik (CEPA — Community Education & Public Awareness).</div><div class="pb-sector">↳ Sektor A: Penduduk & Sosioekonomi</div></div>
+      <div class="pb-item" data-sec="guna"><div class="pb-header"><span class="pb-name">Sempadan Pertumbuhan Bandar (UGB)</span><span class="pb-badge badge-mitigasi">Mitigasi</span></div><div class="pb-desc">Menentukan had sempadan bandar yang jelas melalui penggunaan Urban Growth Boundary (UGB) dan Urban Containment Boundary (UCB) bagi mengawal pembangunan yang tidak terkawal.</div><div class="pb-sector">↳ Sektor B: Guna Tanah & Fizikal</div></div>
+      <div class="pb-item" data-sec="guna"><div class="pb-header"><span class="pb-name">Transit Oriented Development (TOD)</span><span class="pb-badge badge-mitigasi">Mitigasi</span></div><div class="pb-desc">Mengenal pasti kawasan khusus untuk Pembangunan Berorientasikan Transit (TOD) bagi menggalakkan penggunaan pengangkutan awam dan mengurangkan kebergantungan kenderaan persendirian.</div><div class="pb-sector">↳ Sektor B: Guna Tanah & Fizikal</div></div>
+      <div class="pb-item" data-sec="guna"><div class="pb-header"><span class="pb-name">Pembangunan Kawasan Brownfield</span><span class="pb-badge badge-mitigasi">Mitigasi</span></div><div class="pb-desc">Mengutamakan pembangunan semula kawasan brownfield untuk mengawal rebakan bandar (urban sprawl) yang tidak terkawal dan mengelak penebangan kawasan hijau sedia ada.</div><div class="pb-sector">↳ Sektor B: Guna Tanah & Fizikal</div></div>
+      <div class="pb-item" data-sec="guna"><div class="pb-header"><span class="pb-name">Elemen Daya Tahan Bencana dalam Infrastruktur</span><span class="pb-badge badge-adaptasi">Adaptasi</span></div><div class="pb-desc">Menerapkan elemen daya tahan bencana dan penilaian risiko iklim dalam proses Perancangan dan Reka Bentuk Infrastruktur bandar bagi menghadapi impak perubahan iklim.</div><div class="pb-sector">↳ Sektor B: Guna Tanah & Fizikal</div></div>
+      <div class="pb-item" data-sec="perindustrian"><div class="pb-header"><span class="pb-name">Simbiosis Industri — Waste to Wealth</span><span class="pb-badge badge-mitigasi">Mitigasi</span></div><div class="pb-desc">Menjalankan kajian kebolehlaksanaan konsep simbiosis industri (Waste-to-Wealth) dan circular economy dalam daerah untuk meningkatkan kecekapan penggunaan sumber industri.</div><div class="pb-sector">↳ Sektor C: Perindustrian</div></div>
+      <div class="pb-item" data-sec="perindustrian"><div class="pb-header"><span class="pb-name">Taman Eko-Industri Bersepadu</span><span class="pb-badge badge-adaptasi">Mitigasi + Adaptasi</span></div><div class="pb-desc">Menggalakkan pembangunan kawasan industri bersepadu yang menerapkan konsep taman eko-industri, sistem penuaian air hujan dan grey water recycling bagi kecekapan penggunaan sumber.</div><div class="pb-sector">↳ Sektor C: Perindustrian</div></div>
+      <div class="pb-item" data-sec="pelancongan"><div class="pb-header"><span class="pb-name">Pengangkutan Low Emission — EV Shuttle Bus</span><span class="pb-badge badge-mitigasi">Mitigasi</span></div><div class="pb-desc">Menyediakan perkhidmatan pengangkutan low emission vehicle seperti EV shuttle bus dan beca di kawasan tarikan pelancongan bagi mengurangkan emisi karbon sektor pelancongan.</div><div class="pb-sector">↳ Sektor D: Pelancongan</div></div>
+      <div class="pb-item" data-sec="pengangkutan"><div class="pb-header"><span class="pb-name">Jaringan Pengangkutan Awam Komprehensif</span><span class="pb-badge badge-mitigasi">Mitigasi</span></div><div class="pb-desc">Mewujudkan jaringan pengangkutan awam yang komprehensif dengan memperkenalkan perkhidmatan bas ulang alik (shuttle bus) menggunakan Tenaga Boleh Baharu sebagai alternatif kenderaan persendirian.</div><div class="pb-sector">↳ Sektor E: Jaringan Pengangkutan & Perhubungan</div></div>
+      <div class="pb-item" data-sec="pengangkutan"><div class="pb-header"><span class="pb-name">Infrastruktur Stesen Pengecas EV</span><span class="pb-badge badge-mitigasi">Mitigasi</span></div><div class="pb-desc">Mengenal pasti lokasi bersesuaian bagi pemasangan stesen pengecas EV yang mencukupi di seluruh kawasan daerah dan memperkenalkan hari bebas kenderaan di pusat bandar secara berkala.</div><div class="pb-sector">↳ Sektor E: Jaringan Pengangkutan & Perhubungan</div></div>
+      <div class="pb-item" data-sec="pengangkutan"><div class="pb-header"><span class="pb-name">Laluan Pejalan Kaki & Berbasikal Aktif</span><span class="pb-badge badge-mitigasi">Mitigasi</span></div><div class="pb-desc">Cadangan penambahbaikan laluan pejalan kaki dan berbasikal bagi menggalakkan mobiliti aktif (active mobility) yang mesra alam dan mengurangkan kebergantungan kepada kenderaan bermotor.</div><div class="pb-sector">↳ Sektor E: Jaringan Pengangkutan & Perhubungan</div></div>
+    </div>
+
+    <div class="sec-hdr" style="margin-top:24px">
+      <div class="sec-eyebrow">Panduan Pengurus Projek</div>
+      <div class="sec-title">Soalan Lazim — FAQ</div>
+    </div>
+    <div class="acc">
+      <div class="acc-item">
+        <div class="acc-hdr" onclick="toggleAcc(this)"><span>Apakah perbezaan Senario 1, 2 dan 3 penerapan BRK?</span><span class="acc-arrow">▾</span></div>
+        <div class="acc-body"><strong>Senario 1 (Asas):</strong> RT telah menerapkan program/inisiatif rendah karbon tetapi TIADA Pelan Tindakan Rendah Karbon (PTRK) yang formal.<br><br><strong>Senario 2 (Berasingan):</strong> RT ada inisiatif rendah karbon DAN ada PTRK/Blueprint/Pelan Tindakan Iklim — tetapi kedua-dua dokumen disediakan secara berasingan.<br><br><strong>Senario 3 (Integrasi Penuh — Sasaran Utama):</strong> Integrasi penuh di mana Rancangan Tempatan DAN PTI disediakan secara bersekali diintegrasikan bersama dalam satu dokumen yang komprehensif.</div>
+      </div>
+      <div class="acc-item">
+        <div class="acc-hdr" onclick="toggleAcc(this)"><span>Apakah formula asas pengiraan pelepasan GHG menggunakan GPC?</span><span class="acc-arrow">▾</span></div>
+        <div class="acc-body">Formula asas: <strong>GHG Emissions = Activity Data × Emission Factor</strong><br><br><strong>Activity Data</strong> adalah ukuran kuantitatif aktiviti-aktiviti yang melepaskan GHG dalam bandar (contoh: jumlah elektrik yang digunakan, liter petrol yang dibakar).<br><br><strong>Emission Factor</strong> adalah unit yang digunakan untuk menukar isipadu atau kuantiti yang digunakan kepada jisim pelepasan GHG.<br><br>Hasilnya dinyatakan dalam CO₂e (CO2 equivalent) — unit ukuran seragam bagi semua jenis Gas Rumah Kaca termasuk CO₂, CH₄ dan N₂O.</div>
+      </div>
+      <div class="acc-item">
+        <div class="acc-hdr" onclick="toggleAcc(this)"><span>Kaedah pemantauan GHG mana yang disyorkan untuk PBT?</span><span class="acc-arrow">▾</span></div>
+        <div class="acc-body">Terdapat dua pilihan utama:<br><br><strong>Nasional — Low Carbon Cities Framework (LCCF):</strong> Tools untuk mengukur prestasi pelaksanaan inisiatif BRK. Ada dua pendekatan: (1) One-System Approach untuk mitigasi terhadap satu atau lebih kriteria (≤10 sub-kriteria) sebagai permulaan; (2) City Based Approach untuk mitigasi yang lebih holistik (>10 sub-kriteria).<br><br><strong>Antarabangsa — City Inventory Reporting and Information System (CIRIS):</strong> Model digunakan bagi tujuan inventori semasa peringkat pelaksanaan dan pemantauan merangkumi 4 sektor utama: Tenaga, Pengangkutan, AFOLU dan Sisa.<br><br>Disyorkan pengumpulan data dilakukan sekurang-kurangnya setiap <strong>dua (2) tahun</strong> bagi mengukur prestasi pencapaian pengurangan pelepasan GHG.</div>
+      </div>
+      <div class="acc-item">
+        <div class="acc-hdr" onclick="toggleAcc(this)"><span>Apakah peranan dan fungsi PBT dalam pelaksanaan BRK?</span><span class="acc-arrow">▾</span></div>
+        <div class="acc-body">PBT menjalankan <strong>2 fungsi penting</strong> melalui Unit/Jawatankuasa Khas Bandar Rendah Karbon:<br><br><strong>1. Pemantauan Pelaksanaan Cadangan RT:</strong> Menyelaras cadangan bersama jabatan/unit teknikal, penambahbaikan dalam Cadangan Pemajuan (PKTJ, KM, Pelan Bangunan), mengadakan libat urus dengan pihak berkepentingan, menyediakan laporan kemajuan pelaksanaan dan melakukan semakan semula senarai cadangan rendah karbon secara berkala.<br><br><strong>2. Pemantauan dan Pelaporan GHG:</strong> Semakan dan penyelarasan pangkalan data, merangka pelan perancangan pemantauan inventori GHG, mengadakan libat urus dengan pihak penyedia data, menyediakan laporan inventori/pemantauan dan membuat pelaporan ke peringkat tempatan atau antarabangsa.</div>
+      </div>
+      <div class="acc-item">
+        <div class="acc-hdr" onclick="toggleAcc(this)"><span>Apakah kandungan utama Laporan Draf RT Jilid 1 & Jilid 2?</span><span class="acc-arrow">▾</span></div>
+        <div class="acc-body"><strong>Jilid 1 — Strategi Pembangunan</strong> mengandungi: (A) Penemuan Utama Kajian — dasar & polisi semua sektor berimplikasi BRK; (B) Halatuju & Strategi Pembangunan — wawasan bervisikan rendah karbon dan mampan; (C) Pembangunan Rendah Karbon — komitmen, konsep, mengarus perdana PTI, profil pelepasan, potensi pengurangan GHG setiap sektor dan pemantauan.<br><br><strong>Jilid 2 — Peta Cadangan & Penyataan Bertulis</strong> mengandungi: (A) Peta Cadangan dan Kelas Kegunaan Tanah — senarai cadangan BRK yang berkaitan dengan Blok Perancangan Kecil hendaklah dinyatakan di Kolum Catatan pada Kelas Kegunaan Tanah; (B) Pengurusan dan Pelaksanaan — cadangan penambahan fungsi khusus di PBT melalui pengukuhan atau pewujudan bahagian/unit baharu yang berdedikasi.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       PAGE: DASHBOARD
+  ══════════════════════════════════════════ -->
+  <div class="page" id="page-dashboard">
+    <div class="hero" style="padding:32px 36px">
+      <div class="hero-eyebrow">Dashboard Pemantauan</div>
+      <div class="hero-title" style="font-size:28px">Dashboard <span>GHG & Kemajuan</span></div>
+      <div class="hero-desc" style="font-size:13px">Paparan data pelepasan GHG Malaysia, kemajuan sasaran rendah karbon dan analisis kes Daerah Muar & Hang Tuah Jaya.</div>
+    </div>
+
+    <div class="sec-hdr">
+      <div class="sec-eyebrow">KPI Utama Negara</div>
+      <div class="sec-title">Indikator Prestasi Malaysia</div>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-num">75,488</div><div class="kpi-lbl">Gg CO₂e — Pelepasan GHG Malaysia tahun 2016</div><div class="kpi-trend up">↑ +58% dari 2005</div></div>
+      <div class="kpi-card"><div class="kpi-num">45%</div><div class="kpi-lbl">Sasaran pengurangan intensiti GHG menjelang 2030</div><div class="kpi-trend dn">↓ Aktif</div></div>
+      <div class="kpi-card"><div class="kpi-num">Net Zero</div><div class="kpi-lbl">Aspirasi Malaysia — GHG Sifar Bersih menjelang 2050</div><div class="kpi-trend dn">→ 24 tahun</div></div>
+      <div class="kpi-card"><div class="kpi-num">24+</div><div class="kpi-lbl">Bandar/Daerah dengan Pelan Tindakan Rendah Karbon aktif</div><div class="kpi-trend dn">↑ Bertambah</div></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span class="card-title-dot"></span>Tren GHG Malaysia (Gg CO₂e)</div>
+        <div class="chart-box" style="height:230px">
+          <canvas id="dashGHG" role="img" aria-label="Carta tren GHG Malaysia">GHG Malaysia meningkat dari 22,000 (2000) kepada 75,488 (2016) Gg CO2e</canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="card-title-dot"></span>Pelepasan GHG Daerah Muar 2010→2030</div>
+        <div class="chart-box" style="height:230px">
+          <canvas id="muarChart" role="img" aria-label="Carta GHG Daerah Muar 2010 vs 2030 BAU vs 2030 CM">Muar 2010: 3558 · 2030 BAU: 8519 · 2030 CM: 5284 ktCO2</canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-hdr">
+      <div class="sec-eyebrow">Kajian Kes: Daerah Muar 2030</div>
+      <div class="sec-title">Potensi Pengurangan GHG Mengikut Sektor</div>
+    </div>
+    <div class="card">
+      <div style="display:flex;gap:20px;flex-wrap:wrap;margin-bottom:18px;align-items:flex-end">
+        <div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:4px">Sasaran Pengurangan (2030 BaU)</div>
+          <div style="font-family:'DM Serif Display',serif;font-size:38px;color:var(--forest);line-height:1">7,187</div>
+          <div style="font-size:12px;color:var(--leaf);font-weight:600">ktCO₂ setara · 63% intensiti berbanding KDNK 2010</div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <div class="cs-kpi"><div class="cs-kpi-val">208</div><div class="cs-kpi-lbl">Cadangan Keseluruhan</div></div>
+          <div class="cs-kpi"><div class="cs-kpi-val">58</div><div class="cs-kpi-lbl">Cadangan Signifikan GHG</div></div>
+          <div class="cs-kpi"><div class="cs-kpi-val">63%</div><div class="cs-kpi-lbl">Sasaran Pengurangan Intensiti</div></div>
+        </div>
+      </div>
+      <div class="sector-list">
+        <div class="sector-row"><div class="sector-ico">🏗️</div><div class="sector-info"><div class="sector-name">Infrastruktur & Utiliti</div><div class="sector-val">1,278.79 ktCO₂eq</div></div><div class="sector-bar-wrap"><div class="sector-bar" style="width:100%"></div></div><div class="sector-pct">17.79%</div></div>
+        <div class="sector-row"><div class="sector-ico">🌳</div><div class="sector-info"><div class="sector-name">Alam Sekitar & Perhutanan</div><div class="sector-val">1,212.37 ktCO₂eq</div></div><div class="sector-bar-wrap"><div class="sector-bar" style="width:95%"></div></div><div class="sector-pct">16.87%</div></div>
+        <div class="sector-row"><div class="sector-ico">🏢</div><div class="sector-info"><div class="sector-name">Komersial & Perkhidmatan</div><div class="sector-val">685.19 ktCO₂eq</div></div><div class="sector-bar-wrap"><div class="sector-bar" style="width:54%"></div></div><div class="sector-pct">9.53%</div></div>
+        <div class="sector-row"><div class="sector-ico">🌾</div><div class="sector-info"><div class="sector-name">Pertanian & Perikanan</div><div class="sector-val">651.29 ktCO₂eq</div></div><div class="sector-bar-wrap"><div class="sector-bar" style="width:51%"></div></div><div class="sector-pct">9.06%</div></div>
+        <div class="sector-row"><div class="sector-ico">🏠</div><div class="sector-info"><div class="sector-name">Perumahan</div><div class="sector-val">617.84 ktCO₂eq</div></div><div class="sector-bar-wrap"><div class="sector-bar" style="width:48%"></div></div><div class="sector-pct">8.60%</div></div>
+        <div class="sector-row"><div class="sector-ico">🚗</div><div class="sector-info"><div class="sector-name">Jaringan Pengangkutan</div><div class="sector-val">564.37 ktCO₂eq</div></div><div class="sector-bar-wrap"><div class="sector-bar" style="width:44%"></div></div><div class="sector-pct">7.85%</div></div>
+        <div class="sector-row"><div class="sector-ico">🏭</div><div class="sector-info"><div class="sector-name">Perindustrian</div><div class="sector-val">590.07 ktCO₂eq</div></div><div class="sector-bar-wrap"><div class="sector-bar" style="width:46%"></div></div><div class="sector-pct">8.21%</div></div>
+      </div>
+    </div>
+
+    <div class="sec-hdr">
+      <div class="sec-eyebrow">Indikator Pemantauan</div>
+      <div class="sec-title">Kemajuan Pelaksanaan Cadangan</div>
+    </div>
+    <div class="card">
+      <div class="prog-wrap"><div class="prog-hdr"><span class="prog-label">Tenaga Boleh Baharu (Solar) — Senario 2035 CM</span><span class="prog-val">49%</span></div><div class="prog-track"><div class="prog-fill" style="width:49%"></div></div></div>
+      <div class="prog-wrap"><div class="prog-hdr"><span class="prog-label">Mod Pengangkutan Awam (2035 Target)</span><span class="prog-val">40%</span></div><div class="prog-track"><div class="prog-fill" style="width:40%"></div></div></div>
+      <div class="prog-wrap"><div class="prog-hdr"><span class="prog-label">Kadar Kitar Semula Sisa (2035 Target)</span><span class="prog-val">40%</span></div><div class="prog-track"><div class="prog-fill" style="width:40%"></div></div></div>
+      <div class="prog-wrap"><div class="prog-hdr"><span class="prog-label">Sasaran Pengurangan GHG Muar 2030 (63% intensiti)</span><span class="prog-val" style="color:var(--amber)">63%</span></div><div class="prog-track"><div class="prog-fill gold" style="width:63%"></div></div></div>
+      <div class="prog-wrap"><div class="prog-hdr"><span class="prog-label">Cadangan Signifikan Dilaksanakan (58/203)</span><span class="prog-val">29%</span></div><div class="prog-track"><div class="prog-fill" style="width:29%;background:var(--leaf)"></div></div></div>
+    </div>
+
+    <div class="sec-hdr">
+      <div class="sec-eyebrow">Hang Tuah Jaya — Senario 2035</div>
+      <div class="sec-title">Perbandingan GHG Mengikut Sektor</div>
+    </div>
+    <div class="card">
+      <div style="background:var(--mist);border-radius:10px;padding:14px;margin-bottom:16px;font-size:13px;color:var(--pine)">
+        Unjuran menunjukkan Hang Tuah Jaya berpotensi mengurangkan pelepasan GHG secara mutlak sebanyak <strong>41%</strong> dan intensiti <strong>71%</strong> menjelang 2035. Sektor tenaga pegun menyumbang pengurangan terbesar (47%).
+      </div>
+      <div class="chart-box" style="height:280px">
+        <canvas id="htjChart" role="img" aria-label="Carta perbandingan GHG Hang Tuah Jaya 2010 vs 2035 BAU vs 2035 CM">HTJ 2010 semasa 897 ktCO2eq, 2035 BAU 2784, 2035 CM 1635 ktCO2eq</canvas>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:12px;font-size:11px;color:var(--muted)">
+        <span style="display:flex;align-items:center;gap:5px"><span style="width:12px;height:12px;border-radius:3px;background:#1a5c38;display:inline-block"></span>2010 (Semasa)</span>
+        <span style="display:flex;align-items:center;gap:5px"><span style="width:12px;height:12px;border-radius:3px;background:#c0392b;display:inline-block"></span>2035 BAU</span>
+        <span style="display:flex;align-items:center;gap:5px"><span style="width:12px;height:12px;border-radius:3px;background:#4caf7d;display:inline-block"></span>2035 CM (Target)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       PAGE: KAJIAN KES
+  ══════════════════════════════════════════ -->
+  <div class="page" id="page-casestudy">
+    <div class="hero" style="padding:32px 36px">
+      <div class="hero-eyebrow">Kajian Kes Penerapan BRK</div>
+      <div class="hero-title" style="font-size:28px">RT Daerah <span>Muar & Hang Tuah Jaya</span></div>
+      <div class="hero-desc" style="font-size:13px">Dua kajian kes utama penerapan Pembangunan Bandar Rendah Karbon dalam Rancangan Tempatan — contoh terbaik pelaksanaan di lapangan.</div>
+    </div>
+
+    <div class="cs-tabs">
+      <button class="cs-tab active" onclick="showCS('muar',this)">📍 Daerah Muar 2030</button>
+      <button class="cs-tab" onclick="showCS('htj',this)">📍 Hang Tuah Jaya 2035</button>
+    </div>
+
+    <!-- MUAR -->
+    <div class="cs-panel active" id="cs-muar">
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-title"><span class="card-title-dot"></span>Matlamat & Visi Daerah Muar</div>
+        <div class="quote">"Daerah Peneraju Pembangunan Ekonomi Wilayah Utara Negeri Johor Berteraskan Elemen Warisan, Teknologi Pintar dan Masyarakat Mampan Rendah Karbon"</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+          <span class="pb-badge badge-mitigasi" style="font-size:11px;padding:5px 14px">Special, Sustainable</span>
+          <span class="pb-badge badge-mitigasi" style="font-size:11px;padding:5px 14px">Liveable, Leading</span>
+          <span class="pb-badge badge-mitigasi" style="font-size:11px;padding:5px 14px">Competitive, Connected</span>
+          <span class="pb-badge badge-adaptasi" style="font-size:11px;padding:5px 14px">Muar to 2LCS</span>
+        </div>
+        <div style="margin-top:10px;font-size:12px;color:var(--muted)">Rancangan Pemajuan pertama yang mengarus perdana pelan tindakan rendah karbon ke dalam perancangan spatial berdasarkan unjuran pelepasan GHG menggunakan Asia-Pacific Integrated Model (AIM).</div>
+      </div>
+
+      <div class="cs-kpi-grid">
+        <div class="cs-kpi"><div class="cs-kpi-val">3,558</div><div class="cs-kpi-lbl">ktCO₂ (2010 Tahun Asas)</div></div>
+        <div class="cs-kpi"><div class="cs-kpi-val">8,519</div><div class="cs-kpi-lbl">ktCO₂ (2030 BAU Unjuran)</div></div>
+        <div class="cs-kpi"><div class="cs-kpi-val">5,284</div><div class="cs-kpi-lbl">ktCO₂ (2030 CM Target)</div></div>
+      </div>
+
+      <div class="grid-2" style="margin-top:16px">
+        <div class="card">
+          <div class="card-title"><span class="card-title-dot"></span>Teknologi Hijau & Pintar</div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.7">
+            Penggunaan teknologi hijau dalam operasi bandar memfokus dua aspek:<br><br>
+            <strong style="color:var(--forest)">Cekap Tenaga (EE):</strong> Green Building Index (GBI), GreenRE & GreenPASS (CIDB) bagi bangunan komersial.<br><br>
+            <strong style="color:var(--forest)">Tenaga Boleh Baharu (RE):</strong> Sistem Penuaian Air Hujan (SPAH) mampu kurangkan karbon 40% dan mengisi semula air bawah tanah.
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="card-title-dot"></span>Konsep Masyarakat Rendah Karbon (LCS)</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.6">LCS Nishioka (2015) — 4 ciri utama masyarakat rendah karbon yang menjadi asas RT Daerah Muar 2030:</div>
+          <div class="chip-grid">
+            <div class="chip"><strong>1. Pembangunan Mampan</strong><br>Kesepaduan tiga dimensi: alam sekitar, ekonomi & sosial</div>
+            <div class="chip"><strong>2. Pengurangan Karbon</strong><br>Pengurangan pelepasan GHG secara global</div>
+            <div class="chip"><strong>3. Cekap Tenaga</strong><br>Gaya hidup dan pembangunan cekap tenaga</div>
+            <div class="chip"><strong>4. Kurang Penggunaan</strong><br>Meminimumkan corak penggunaan berlebihan</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:0">
+        <div class="card-title"><span class="card-title-dot"></span>Inisiatif Rendah Karbon Cross-Sectoral — Contoh Terpilih</div>
+        <div class="pb-item" style="margin-bottom:8px"><div class="pb-header"><span class="pb-name">Waste to Energy — Pembinaan Insinerator</span><span class="pb-badge badge-mitigasi">Mitigasi</span></div><div class="pb-desc">Cadangan Integrasi Teknologi Waste to Energy melalui pembinaan Insinerator untuk pengurusan sisa pejal yang lebih sistematik dan mesra alam.</div></div>
+        <div class="pb-item" style="margin-bottom:8px"><div class="pb-header"><span class="pb-name">Perluasan Program Smart Bin</span><span class="pb-badge badge-mitigasi">Mitigasi</span></div><div class="pb-desc">Tong kitar semula pintar dilengkapi sensor tahap penuh, pengecaman imej AI dan sambungan IoT untuk pemantauan masa nyata peratusan sisa yang dikitar semula.</div></div>
+        <div class="pb-item" style="margin-bottom:8px"><div class="pb-header"><span class="pb-name">Bas Ulang Alik Rendah Karbon Percuma</span><span class="pb-badge badge-mitigasi">Mitigasi</span></div><div class="pb-desc">Cadangan perkhidmatan pengangkutan bas ulang alik rendah karbon percuma untuk menggalakkan masyarakat meninggalkan kenderaan persendirian.</div></div>
+        <div class="pb-item" style="margin-bottom:8px"><div class="pb-header"><span class="pb-name">Ladang Solar sebagai Sumber Tenaga Alternatif</span><span class="pb-badge badge-mitigasi">Mitigasi</span></div><div class="pb-desc">Cadangan pembinaan ladang solar bagi menyediakan sumber tenaga alternatif yang bersih untuk keperluan tenaga kawasan daerah.</div></div>
+        <div class="pb-item"><div class="pb-header"><span class="pb-name">Penanaman Pokok Kelampayan — Tadahan Karbon</span><span class="pb-badge badge-adaptasi">Adaptasi</span></div><div class="pb-desc">Cadangan penanaman pokok kelampayan di Zon Penampan sebagai tadahan karbon semula jadi dan meningkatkan kawasan hijau daerah Muar.</div></div>
+      </div>
+    </div>
+
+    <!-- HTJ -->
+    <div class="cs-panel" id="cs-htj">
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-title"><span class="card-title-dot" style="background:var(--gold)"></span>Echoes of a Green City — Bandar Rendah Karbon</div>
+        <div style="font-size:13px;color:var(--pine);font-style:italic;margin-bottom:10px;line-height:1.6">RT Majlis Perbandaran Hang Tuah Jaya 2035 mengambilkira dapatan inventori Tahun 2018 dari Pelan Tindakan Iklim HTJ 2030.</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:12px">4 Tema Utama Pelan Tindakan Iklim HTJ 2030 — Sasaran 45% by 2030:</div>
+        <div class="chip-grid">
+          <div class="chip"><strong>Tema 1:</strong> Shifting to Green Economy</div>
+          <div class="chip"><strong>Tema 2:</strong> Sustainable Transport and Logistic</div>
+          <div class="chip"><strong>Tema 3:</strong> Climate Responsive Infrastructure</div>
+          <div class="chip"><strong>Tema 4:</strong> Sustainable Community</div>
+        </div>
+      </div>
+
+      <div class="cs-kpi-grid">
+        <div class="cs-kpi"><div class="cs-kpi-val">897</div><div class="cs-kpi-lbl">ktCO₂eq (Semasa 2010)</div></div>
+        <div class="cs-kpi"><div class="cs-kpi-val">1,193,047</div><div class="cs-kpi-lbl">tCO₂eq GHG Semasa 2023</div></div>
+        <div class="cs-kpi"><div class="cs-kpi-val">1,635</div><div class="cs-kpi-lbl">ktCO₂eq Target 2035 CM</div></div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="card-title"><span class="card-title-dot" style="background:var(--gold)"></span>Peratusan GHG Mengikut Sektor (2023)</div>
+        <div class="prog-wrap"><div class="prog-hdr"><span class="prog-label">Tenaga Pegun (Industri, Komersil, Perumahan)</span><span class="prog-val">60.33%</span></div><div class="prog-track"><div class="prog-fill" style="width:60%"></div></div></div>
+        <div class="prog-wrap"><div class="prog-hdr"><span class="prog-label">Pengangkutan</span><span class="prog-val">34.38%</span></div><div class="prog-track"><div class="prog-fill" style="width:34%;background:var(--gold)"></div></div></div>
+        <div class="prog-wrap"><div class="prog-hdr"><span class="prog-label">Sisa (Waste)</span><span class="prog-val">5.29%</span></div><div class="prog-track"><div class="prog-fill" style="width:5%;background:var(--mint)"></div></div></div>
+        <div style="background:var(--mist);border-radius:10px;padding:14px;margin-top:14px;font-size:13px;color:var(--pine)">
+          <strong>Pengurangan GHG Kumulatif 2035: 1,159 ktCO₂eq</strong><br>
+          Tenaga (47%) · Pengangkutan (18%) · Bangunan Komersil (13%) · Industri (13%) · Perumahan (6%) · Tadahan Karbon (1%)
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="card-title-dot" style="background:var(--gold)"></span>Data Pemacu CIRIS 2023 untuk RT HTJ 2035</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px">
+          <div class="cs-kpi"><div class="cs-kpi-val" style="font-size:18px">205,349</div><div class="cs-kpi-lbl">Penduduk (Sumber: LASP RT HTJ)</div></div>
+          <div class="cs-kpi"><div class="cs-kpi-val" style="font-size:18px">1,198</div><div class="cs-kpi-lbl">Bangunan Industri</div></div>
+          <div class="cs-kpi"><div class="cs-kpi-val" style="font-size:18px">0.75 kg</div><div class="cs-kpi-lbl">Penjanaan Sisa / kapita / hari</div></div>
+          <div class="cs-kpi"><div class="cs-kpi-val" style="font-size:18px">33%</div><div class="cs-kpi-lbl">Kadar Kitar Semula (Malaysia)</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-hdr" style="margin-top:8px">
+      <div class="sec-eyebrow">Kerangka Pelaporan GHG — Skyline</div>
+      <div class="sec-title">6 Langkah Laporan Pencapaian PBT</div>
+    </div>
+    <div class="skyline-grid">
+      <div class="sky-card"><div class="sky-num">Langkah 01</div><div class="sky-title">Pengenalan</div><div class="sky-desc">Latar belakang kawasan PBT, objektif penyediaan pelaporan, rangka kerja laporan & skop pemantauan (Basic / Basic+)</div></div>
+      <div class="sky-card"><div class="sky-num">Langkah 02</div><div class="sky-title">Metodologi & Kaedah</div><div class="sky-desc">Kaedah pengumpulan data yang digunakan dan model pengukuran GHG sama ada LCCF atau CIRIS</div></div>
+      <div class="sky-card"><div class="sky-num">Langkah 03</div><div class="sky-title">Hasil Analisis</div><div class="sky-desc">Tren pelepasan GHG, pelepasan GHG bagi tahun pelaporan & kajian penanda aras dengan PBT/bandar lain</div></div>
+      <div class="sky-card"><div class="sky-num">Langkah 04</div><div class="sky-title">Kawalan Kualiti Data</div><div class="sky-desc">Kompilasi data serta proses kawalan dan jaminan kualiti data inventori GHG yang dikumpul</div></div>
+      <div class="sky-card"><div class="sky-num">Langkah 05</div><div class="sky-title">Syor Penambahbaikan</div><div class="sky-desc">Limitasi kajian dan cadangan-cadangan penambahbaikan untuk proses inventori GHG masa hadapan</div></div>
+      <div class="sky-card"><div class="sky-num">Langkah 06</div><div class="sky-title">Rumusan</div><div class="sky-desc">Keperluan untuk penambahbaikan pada cadangan sedia ada dan komitmen PBT untuk tempoh pemantauan seterusnya</div></div>
+    </div>
+  </div>
+
+</main>
+</div>
+
+<script>
+// ── PAGE NAVIGATION ──────────────────────────
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(a => a.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  if (el) el.classList.add('active');
+  closeSidebar();
+  window.scrollTo(0, 0);
+}
+
+// ── SIDEBAR MOBILE ───────────────────────────
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('show');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+}
+
+// ── ACCORDION ────────────────────────────────
+function toggleAcc(hdr) {
+  const body = hdr.nextElementSibling;
+  const arrow = hdr.querySelector('.acc-arrow');
+  const isOpen = body.classList.contains('open');
+  document.querySelectorAll('.acc-body').forEach(b => b.classList.remove('open'));
+  document.querySelectorAll('.acc-arrow').forEach(a => a.classList.remove('open'));
+  if (!isOpen) { body.classList.add('open'); arrow.classList.add('open'); }
+}
+
+// ── PLAYBOOK FILTER ───────────────────────────
+function filterPB(sec, btn) {
+  document.querySelectorAll('.pb-item').forEach(item => {
+    item.classList.toggle('hidden', sec !== 'all' && item.dataset.sec !== sec);
+  });
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ── CASE STUDY TABS ───────────────────────────
+function showCS(id, btn) {
+  document.querySelectorAll('.cs-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.cs-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('cs-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── CHARTS ────────────────────────────────────
+const G = '#1a5c38', L = '#4caf7d', R = '#c0392b', A = '#e8a020', M = '#a8d8bc';
+
+// GHG Trend Chart (Home)
+new Chart(document.getElementById('ghgTrend'), {
+  type: 'bar',
+  data: {
+    labels: ['2000', '2005', '2011', '2014', '2016'],
+    datasets: [{
+      label: 'Pelepasan GHG (Gg CO₂e)',
+      data: [22000, 47864, 40000, 43000, 75488],
+      backgroundColor: [M, G, L, L, G],
+      borderRadius: 6
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ' ' + ctx.raw.toLocaleString() + ' Gg CO₂e' } } },
+    scales: {
+      y: { grid: { color: 'rgba(0,0,0,.05)' }, ticks: { callback: v => (v / 1000).toFixed(0) + 'k', font: { size: 11 } } },
+      x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+    }
+  }
+});
+
+// Dashboard GHG Trend
+new Chart(document.getElementById('dashGHG'), {
+  type: 'line',
+  data: {
+    labels: ['2000', '2005', '2011', '2014', '2016'],
+    datasets: [{
+      label: 'GHG (Gg CO₂e)',
+      data: [22000, 47864, 40000, 43000, 75488],
+      borderColor: G, backgroundColor: 'rgba(26,92,56,.08)',
+      fill: true, tension: 0.4, pointRadius: 5, pointBackgroundColor: G
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { grid: { color: 'rgba(0,0,0,.05)' }, ticks: { callback: v => (v / 1000).toFixed(0) + 'k', font: { size: 11 } } },
+      x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+    }
+  }
+});
+
+// Muar Bar Chart
+new Chart(document.getElementById('muarChart'), {
+  type: 'bar',
+  data: {
+    labels: ['2010 (Asas)', '2030 BAU', '2030 CM (Target)'],
+    datasets: [{
+      label: 'ktCO₂',
+      data: [3558, 8519, 5284],
+      backgroundColor: [G, R, L],
+      borderRadius: 8
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { grid: { color: 'rgba(0,0,0,.05)' }, ticks: { callback: v => v.toLocaleString(), font: { size: 11 } } },
+      x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+    }
+  }
+});
+
+// HTJ Grouped Bar
+new Chart(document.getElementById('htjChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Perumahan', 'Komersial', 'Industri', 'Pengangkutan', 'Sisa', 'Tadahan Karbon'],
+    datasets: [
+      { label: '2010 (Semasa)', data: [136, 188, 305, 234, 36, -93], backgroundColor: G, borderRadius: 4 },
+      { label: '2035 BAU', data: [284, 521, 949, 957, 74, -88], backgroundColor: R, borderRadius: 4 },
+      { label: '2035 CM', data: [116, 189, 592, 686, 51, -97], backgroundColor: L, borderRadius: 4 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { grid: { color: 'rgba(0,0,0,.05)' }, ticks: { callback: v => v + ' kt', font: { size: 10 } } },
+      x: { grid: { display: false }, ticks: { font: { size: 10 }, autoSkip: false } }
+    }
+  }
+});
+</script>
+</body>
+</html>
